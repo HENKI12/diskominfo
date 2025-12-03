@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Redaksi Foto A4 — Diskominfo Kubu Raya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* LIGHT MODE */
+      --bg: #f8fafc;
+      --bg-soft: #ffffff;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --shadow-soft: 0 20px 50px rgba(15,23,42,0.08);
+      --shadow-card: 0 12px 32px rgba(15,23,42,0.06);
+
+      /* warna teks tombol (light) */
+      --btn-primary-text: #ffffff;
+      --btn-clear-text: #000000;
+      --btn-upload-text: #ffffff;
+    }
+    [data-theme="dark"]{
+      /* DARK MODE */
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: #1e40af;
+      --shadow-soft: 0 20px 50px rgba(0,0,0,0.6);
+      --shadow-card: 0 12px 32px rgba(0,0,0,0.4);
+
+      /* warna teks tombol (dark) */
+      --btn-primary-text: #e5edff;
+      --btn-clear-text: #fee2e2;
+      --btn-upload-text: #000000;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Inter',sans-serif;
+      background:linear-gradient(135deg,var(--bg),var(--bg-soft));
+      color:var(--text);
+      min-height:100vh;
+      padding:24px 16px;
+      line-height:1.6;
+      position:relative;
+      transition:background .4s ease;
+    }
+
+    /* TOMBOL TOGGLE TEMA */
+    .theme-toggle{
+      position:fixed;top:20px;right:20px;z-index:99999;
+      width:56px;height:72px;border-radius:14px;
+      background:var(--card);border:2px solid var(--border);
+      box-shadow:0 8px 25px rgba(0,0,0,.25);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      cursor:pointer;transition:all .3s ease;
+      font-size:14px;
+      user-select:none;
+    }
+    .theme-toggle:hover{transform:scale(1.12);box-shadow:0 12px 35px rgba(0,0,0,.35);}
+    .theme-icon {
+      width: 26px;
+      height: 26px;
+      stroke: var(--accent);
+      margin-bottom: 6px;
+      transition: stroke 0.3s ease;
+    }
+    [data-theme="dark"] .theme-icon {
+      stroke: var(--accent-soft);
+    }
+
+    /* LOGO UPLOAD */
+    .logo-section{margin-bottom:16px;}
+    .logo-drop-area{border:2px dashed var(--border);border-radius:14px;height:80px;display:flex;align-items:center;
+      justify-content:center;background:var(--bg-soft);cursor:pointer;transition:.25s;position:relative;}
+    .logo-drop-area:hover{border-color:var(--accent);background:var(--card);}
+    .logo-drop-area img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
+    .logo-placeholder{font-size:12px;color:var(--text-muted);text-align:center;}
+    .logo-remove{position:absolute;top:-8px;right:-8px;width:24px;height:24px;background:#ef4444;color:white;
+      border-radius:50%;border:2px solid var(--card);display:flex;align-items:center;justify-content:center;
+      font-size:14px;font-weight:700;cursor:pointer;transition:.2s;}
+    .logo-remove:hover{background:#dc2626;transform:scale(1.1);}
+
+    /* TOAST */
+    .toast-container{position:fixed;bottom:24px;right:24px;z-index:10000;display:flex;flex-direction:column;gap:12px;}
+    .toast{min-width:340px;max-width:90vw;padding:14px 20px;border-radius:12px;color:white;font-weight:500;font-size:14px;
+      box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:12px;animation:toastIn .4s ease-out;}
+    .toast.error{background:#ef4444;}
+    .toast.success{background:#22c55e;}
+    .toast.info{background:var(--accent);}
+    .toast.warning{background:#f59e0b;}
+    .toast .close-toast{margin-left:auto;background:none;border:none;color:white;font-size:22px;cursor:pointer;opacity:.9;}
+    .toast .close-toast:hover{opacity:1;}
+    @keyframes toastIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes toastOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+
+    /* KONFIRMASI HAPUS */
+    .confirm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:20000;padding:20px;}
+    .confirm-box{background:var(--card);border-radius:20px;max-width:420px;width:100%;padding:32px 28px;text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--border);animation:popup .35s ease-out;}
+    .confirm-box h3{font-size:19px;margin-bottom:12px;color:var(--text);}
+    .confirm-box p{font-size:14.5px;color:var(--text-muted);margin-bottom:24px;}
+    .confirm-buttons{display:flex;gap:14px;justify-content:center;}
+    .confirm-btn{padding:11px 24px;border-radius:12px;font-weight:600;cursor:pointer;min-width:110px;transition:.2s;}
+    .confirm-btn-cancel{background:#e2e8f0;color:#374151;}
+    .confirm-btn-cancel:hover{background:#cbd5e1;}
+    .confirm-btn-delete{background:#ef4444;color:white;}
+    .confirm-btn-delete:hover{background:#dc2626;box-shadow:0 8px 20px rgba(239,68,68,.5);}
+    [data-theme="dark"] .confirm-btn-cancel{background:#334155;color:#cbd5e1;}
+    [data-theme="dark"] .confirm-btn-cancel:hover{background:#475569;}
+
+    .app-shell{max-width:1280px;margin:0 auto;border-radius:24px;background:var(--card);backdrop-filter:blur(20px);
+      box-shadow:var(--shadow-soft);border:1px solid var(--border);padding:20px 24px 28px;transition:all .3s;}
+    .app-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+    .app-brand{display:flex;align-items:center;gap:16px;}
+    .brand-logo{width:52px;height:52px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--accent),var(--accent-soft));box-shadow:0 12px 30px rgba(37,99,235,.3);}
+    .brand-logo img{width:100%;height:100%;object-fit:cover;}
+    .brand-text-title{font-size:19px;font-weight:800;letter-spacing:.05em;color:var(--text);}
+    .brand-text-sub{font-size:12.5px;color:var(--text-muted);}
+    .app-meta{font-size:11.5px;color:var(--text-muted);text-align:right;line-height:1.4;}
+
+    .section-label{font-size:11.5px;font-weight:600;color:var(--text-muted);letter-spacing:.16em;text-transform:uppercase;
+      margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+    .section-dot{width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px rgba(37,99,235,.2);}
+
+    .main-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start;margin:10px 0 20px;}
+    .info-card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--border);box-shadow:var(--shadow-card);}
+    .info-title{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text);}
+    .info-desc{font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5;}
+    label.small{display:block;margin:8px 0 5px;font-size:12.5px;color:var(--text-muted);font-weight:500;}
+    input.ket,textarea.ket{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:14px;
+      font-size:13px;background:var(--bg-soft);color:var(--text);transition:all .2s;}
+    input.ket:focus,textarea.ket:focus{outline:none;border-color:var(--accent);background:var(--card);
+      box-shadow:0 0 0 4px rgba(37,99,235,.15);}
+
+    .photos-grid-card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--border);box-shadow:var(--shadow-card);}
+    .photos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+    .photo-card{background:var(--bg-soft);border-radius:16px;border:1px solid var(--border);padding:12px 12px 14px;transition:all .25s;}
+    .photo-card:hover{border-color:var(--accent);box-shadow:0 12px 30px rgba(37,99,235,.25);transform:translateY(-3px);}
+    .photo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .photo-header .title{font-size:13px;font-weight:600;color:var(--text);}
+    .auto-btn{background:var(--accent-soft);color:var(--accent);border:none;padding:5px 10px;border-radius:999px;
+      font-size:11px;font-weight:600;cursor:pointer;transition:.2s;}
+    .auto-btn:hover{background:var(--accent);color:white;box-shadow:0 8px 20px rgba(37,99,235,.4);}
+    .drop-area{border:2px dashed var(--border);border-radius:14px;min-height:130px;display:flex;align-items:center;
+      justify-content:center;background:var(--bg-soft);cursor:pointer;transition:.25s;overflow:hidden;position:relative;}
+    .drop-area:hover{border-color:var(--accent);background:var(--card);}
+    .drop-area span{font-size:12px;color:var(--text-muted);text-align:center;padding:0 10px;}
+    .drop-area img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;}
+
+    .upload-btn{
+      width:100%;
+      margin-top:8px;
+      padding:9px;
+      background:var(--text);
+      color:var(--btn-upload-text);
+      border:none;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .upload-btn:hover{
+      background:var(--accent);
+      box-shadow:0 8px 20px rgba(37,99,235,.4);
+    }
+
+    .controls-row{display:flex;gap:14px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap;}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),#1d4ed8);
+      color:var(--btn-primary-text);
+      padding:12px 24px;
+      border:none;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 12px 30px rgba(37,99,235,.4);
+      transition:all .25s;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 18px 40px rgba(37,99,235,.5);}
+    .btn-clear{
+      background:#ef4444;
+      color:var(--btn-clear-text);
+      padding:12px 22px;
+      border:none;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      transition:all .25s;
+    }
+    .btn-clear:hover{background:#dc2626;transform:translateY(-2px);box-shadow:0 12px 30px rgba(239,68,68,.5);}
+
+    .photo-note{margin:24px 0 12px;padding:20px 22px;background:var(--bg-soft);border-radius:20px;
+      border:1px solid var(--border);box-shadow:0 8px 20px rgba(0,0,0,.1);}
+    .photo-note strong{color:var(--accent);}
+
+    .preview-card{margin-top:12px;}
+    .preview-shell{background:var(--bg-soft);border-radius:18px;padding:20px;box-shadow:var(--shadow-card);
+      border:1px solid var(--border);display:flex;justify-content:center;align-items:center;}
+    .a4-preview{width:595pt;min-height:842pt;background:white;padding:38pt 48pt;box-shadow:0 20px 50px rgba(0,0,0,.2);
+      font-size:11pt;color:#111827;border-radius:18px;overflow:hidden;border:1px solid #e2e8f0;position:relative;}
+    .preview-logo{position:absolute;top:38pt;right:48pt;max-width:120pt;max-height:60pt;opacity:0.95;}
+    .preview-title{font-size:19pt;font-weight:800;margin-bottom:12pt;color:#1e293b;}
+    .info-row{display:flex;margin-bottom:3pt;line-height:1.4;font-size:10.8pt;}
+    .info-label{font-weight:700;width:128pt;color:#1e40af;}
+    .info-colon{width:14pt;text-align:center;font-weight:700;color:#1e40af;}
+    .info-value{flex:1;color:#374151;font-weight:500;}
+    .preview-divider-double{margin:10pt 0 9pt;}
+    .line-thick{height:2.4pt;background:#1e293b;margin-bottom:3pt;}
+    .line-thin{height:0.9pt;background:#64748b;}
+
+    /* jarak caption foto di live preview dibuat lebih renggang + tengah */
+    .photo-block{
+      height:272pt;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      align-items:center;
+      padding-top:18pt;
+      margin-bottom:30pt;
+    }
+    .photo-frame{padding:8pt;background:white;border:2.4pt solid #1e293b;box-shadow:0 10px 25px rgba(0,0,0,.25);border-radius:8px;}
+    .photo-img{max-width:540pt;max-height:218pt;object-fit:contain;}
+    .photo-caption{
+      font-size:11.4pt;
+      text-align:center;
+      max-width:420pt;
+      padding:0 16pt;
+      line-height:1.7;
+      margin-top:18pt;
+      margin-bottom:10pt;
+      font-weight:600;
+      color:#1e293b;
+      margin-left:auto;
+      margin-right:auto;
+    }
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+    .modal{max-width:1100px;width:100%;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid var(--border);}
+    .modal-header,.modal-footer{padding:18px 24px;background:var(--bg-soft);border-bottom:1px solid var(--border);}
+    .modal-footer{border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px;}
+    .modal-body{height:82vh;background:var(--bg-soft);}
+    .btn{padding:10px 18px;border-radius:999px;border:none;font-weight:600;cursor:pointer;font-size:13.5px;}
+    .btn-secondary{background:#e2e8f0;color:#111827;}
+    .btn-secondary:hover{background:#cbd5e1;}
+    .btn-download{background:linear-gradient(135deg,var(--accent),#1d4ed8);color:white;}
+    .btn-download:hover{box-shadow:0 16px 40px rgba(37,99,235,.6);transform:translateY(-2px);}
+    [data-theme="dark"] .btn-secondary{background:#334155;color:#e2e8f0;}
+    [data-theme="dark"] .btn-secondary:hover{background:#475569;}
+
+    /* spinner overlay PDF */
+    @keyframes spin{
+      from{transform:rotate(0deg);}
+      to{transform:rotate(360deg);}
+    }
+
+    @media (max-width:900px){
+      .main-grid{grid-template-columns:1fr;}
+      .photos-grid{grid-template-columns:1fr;gap:12px;}
+      .a4-preview{width:100%;padding:30px 20px;}
+      .preview-logo{top:30px;right:20px;max-width:90pt;max-height:45pt;}
+      .controls-row{justify-content:center;}
+      .theme-toggle{top:12px;right:12px;width:56px;height:72px;font-size:22px;}
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+<!-- TOMBOL GANTI TEMA -->
+<div class="theme-toggle" onclick="toggleTheme()" title="Ganti Tema">
+  <svg class="theme-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.485-9h-1M4.515 12h-1m15.364 4.95l-.707-.707M6.343 6.343l-.707-.707m12.728 12.728l-.707-.707M6.343 17.657l-.707-.707M12 7a5 5 0 100 10a5 5 0 000-10z" />
+  </svg>
+</div>
+
+<div class="app-shell">
+  <div class="app-top">
+    <div class="app-brand">
+      <div class="brand-logo">
+        <img src="kominfo.png" alt="Logo">
+      </div>
+      <div>
+        <div class="brand-text-title">Redaksi Foto</div>
+        <div class="brand-text-sub">Upload 3 foto + keterangan • Otomatis jadi PDF A4</div>
+      </div>
+    </div>
+    <div class="app-meta">
+      <div style="font-weight:600;">Diskominfo Kubu Raya</div>
+    </div>
+  </div>
+
+  <!-- LOGO UPLOAD SECTION -->
+  <div class="logo-section">
+    <div class="section-label"><span class="section-dot"></span>Logo Header (Opsional)</div>
+    <div class="info-card" style="padding:16px;">
+      <div class="logo-drop-area" id="logoDropArea" onclick="triggerLogoUpload()">
+        <span class="logo-placeholder" id="logoPlaceholder">Upload logo untuk pojok kanan atas PDF</span>
+        <img id="logoImg" style="display:none;" />
+        <div id="logoRemove" class="logo-remove" style="display:none;" onclick="removeLogo(event)">×</div>
+      </div>
+      <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="handleLogoFile(event)"/>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Maksimal 2MB, JPG/PNG. Ukuran ideal: 200x100px</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="section-label"><span class="section-dot"></span>Informasi kegiatan</div>
+      <div class="info-card">
+        <div class="info-title">Data utama kegiatan</div>
+        <div class="info-desc">Isi identitas kegiatan, nanti semua informasi ini akan muncul di bagian atas dokumen A4.</div>
+        <label class="small">Judul Utama</label>
+        <input type="text" id="docTitle" class="ket" placeholder="Contoh: Dokumentasi Kegiatan Pembangunan Jalan"/>
+        <label class="small">Program</label><input type="text" id="program" class="ket"/>
+        <label class="small">Kegiatan</label><input type="text" id="kegiatan" class="ket"/>
+        <label class="small">Sub Kegiatan</label><input type="text" id="subkegiatan" class="ket"/>
+        <label class="small">Pekerjaan</label><input type="text" id="pekerjaan" class="ket"/>
+        <label class="small">Sumber Pendanaan</label><input type="text" id="sumberdana" class="ket"/>
+        <label class="small">Lokasi</label><input type="text" id="lokasi" class="ket"/>
+        <label class="small">Tahun Anggaran</label><input type="text" id="tahun" class="ket"/>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span class="section-dot"></span>Foto kegiatan</div>
+      <div class="photos-grid-card">
+        <div class="info-title">Upload 3 foto kegiatan</div>
+        <div class="photos-grid" id="photosContainer"></div>
+
+        <div class="photo-note">
+          <div style="font-weight:800;font-size:15px;margin-bottom:14px;color:var(--accent);">
+            Syarat Foto Dokumentasi
+          </div>
+          <ul style="margin:0;padding-left:24px;line-height:1.8;color:var(--text-muted);font-size:13.5px;">
+            <li><strong>Jelas & tajam</strong> — tidak blur, pencahayaan cukup</li>
+            <li><strong>Menampilkan proses atau hasil utama kegiatan</strong></li>
+            <li><strong>Format JPG/PNG</strong>
+            <li><strong>Format JPG/PNG</strong> — maksimal 12 MB per foto</li>
+            <li><strong>Wajib diberi keterangan singkat</strong> di bawah foto</li>
+          </ul>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-primary" onclick="preparePdfPreview()">Export PDF (A4)</button>
+          <button class="btn-clear" onclick="showConfirmDelete()">Bersihkan Formulir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-size:12px;color:var(--text-muted);font-weight:600;letter-spacing:.14em;text-transform:uppercase;">Live preview dokumen</div>
+      <div style="font-size:11px;padding:5px 10px;border-radius:999px;background:var(--bg-soft);color:var(--accent);font-weight:600;border:1px solid var(--border);">Tampilan A4</div>
+    </div>
+    <div class="preview-shell">
+      <div class="a4-preview" style="position:relative;">
+        <img id="previewLogo" class="preview-logo" style="display:none;" />
+        <div class="preview-title" id="previewTitle">Redaksi Foto</div>
+        <div id="previewInfo"></div>
+        <div class="preview-divider-double">
+          <div class="line-thick"></div>
+          <div class="line-thin"></div>
+        </div>
+        <div id="previewPhotos"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal PDF -->
+<div class="modal-backdrop" id="pdfModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="font-weight:700;font-size:15px;color:var(--text);">Preview PDF A4</div>
+      <button class="btn btn-secondary" onclick="closeModal()">Tutup</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="printIframe()">Print</button>
+      <button class="btn btn-download" id="modalDownloadBtn">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="confirm-backdrop" id="confirmBackdrop" onclick="closeConfirmDelete()">
+  <div class="confirm-box" onclick="event.stopPropagation()">
+    <h3>Hapus semua data?</h3>
+    <p>Semua foto, keterangan, informasi kegiatan, dan logo akan dihapus permanen.</p>
+    <div class="confirm-buttons">
+      <button class="confirm-btn confirm-btn-cancel" onclick="closeConfirmDelete()">Batal</button>
+      <button class="confirm-btn confirm-btn-delete" onclick="executeClear()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay Loading PDF -->
+<div id="pdfLoadingOverlay" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.72);
+  backdrop-filter:blur(6px);
+  z-index:99998;
+  align-items:center;
+  justify-content:center;
+  color:#e5e7eb;
+  font-family:'Inter',sans-serif;
+">
+  <div style="
+    background:#020617;
+    padding:18px 20px;
+    border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.7);
+    border:1px solid #1f2937;
+    min-width:260px;
+    text-align:center;
+  ">
+    <div style="
+      width:32px;height:32px;
+      border-radius:999px;
+      border:3px solid #1f2937;
+      border-top-color:#3b82f6;
+      margin:0 auto 12px;
+      animation:spin 0.8s linear infinite;
+    "></div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Sedang membuat PDF…</div>
+    <div style="font-size:12px;color:#9ca3af;">Mohon tunggu, jangan menutup halaman ini.</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  // TOGGLE TEMA
+  function toggleTheme(){
+    const current = document.body.getAttribute('data-theme') || 'light';
+    const newTheme = current === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', newTheme);
+    localStorage.setItem('redaksi_theme', newTheme);
+    showToast(newTheme === 'dark' ? 'Mode Gelap Diaktifkan' : 'Mode Terang Diaktifkan', 'info');
+  }
+  const savedTheme = localStorage.getItem('redaksi_theme') || 'dark';
+  document.body.setAttribute('data-theme', savedTheme);
+
+  const STORAGE_KEY = 'redaksi_foto_form_v2';
+  const state = {
+    logo: null,
+    logoDataUrl: null,
+    items: Array(3).fill().map(() => ({ img: null, file: null, cap: '' })),
+    title: '', program: '', kegiatan: '', subkegiatan: '', pekerjaan: '', sumberdana: '', lokasi: '', tahun: ''
+  };
+
+  function showToast(message, type = 'info'){
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<div style="line-height:1.5;">${message}</div>
+        <button class="close-toast" onclick="this.parentElement.style.animation='toastOut .4s ease-in forwards';setTimeout(()=>this.parentElement.remove(),400)">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'toastOut .4s ease-in forwards';
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  // LOGO FUNCTIONS
+  function triggerLogoUpload(){ document.getElementById('logoFile').click(); }
+
+  function handleLogoFile(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 2*1024*1024){
+      showToast('Logo terlalu besar! Maksimal 2 MB.', 'error');
+      e.target.value='';
+      return;
+    }
+    state.logo = file;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.logoDataUrl = ev.target.result;
+      document.getElementById('logoImg').src = state.logoDataUrl;
+      document.getElementById('logoImg').style.display = 'block';
+      document.getElementById('logoPlaceholder').style.display = 'none';
+      document.getElementById('logoRemove').style.display = 'flex';
+      saveToStorage();
+      renderPreview();
+      showToast('Logo berhasil diupload!', 'success');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeLogo(e){
+    e.stopPropagation();
+    state.logo = null;
+    state.logoDataUrl = null;
+    document.getElementById('logoImg').style.display = 'none';
+    document.getElementById('logoImg').src = '';
+    document.getElementById('logoPlaceholder').style.display = 'block';
+    document.getElementById('logoRemove').style.display = 'none';
+    document.getElementById('logoFile').value = '';
+    saveToStorage();
+    renderPreview();
+    showToast('Logo dihapus', 'info');
+  }
+
+  function showConfirmDelete(){ document.getElementById('confirmBackdrop').style.display='flex'; }
+  function closeConfirmDelete(){
+    document.getElementById('confirmBackdrop').style.display='none';
+    showToast('Penghapusan dibatalkan','warning');
+  }
+
+  function executeClear(){
+    document.getElementById('confirmBackdrop').style.display='none';
+    state.logo = null;
+    state.logoDataUrl = null;
+    Object.keys(state).forEach(k => { if(k!=='items' && k!=='logoDataUrl') state[k]=''; });
+    state.items.forEach(i => { i.img=null; i.file=null; i.cap=''; });
+
+    // Reset form fields
+    document.getElementById('docTitle').value='Redaksi Foto';
+    ['program','kegiatan','subkegiatan','pekerjaan','sumberdana','lokasi','tahun'].forEach(id=>document.getElementById(id).value='');
+
+    // Reset logo
+    document.getElementById('logoImg').style.display='none';
+    document.getElementById('logoPlaceholder').style.display='block';
+    document.getElementById('logoRemove').style.display='none';
+    document.getElementById('logoFile').value='';
+
+    // Reset photos
+    for(let i=0;i<3;i++){
+      document.getElementById('img'+i).style.display='none';
+      document.getElementById('img'+i).src='';
+      document.getElementById('placeholder'+i).style.display='block';
+      document.getElementById('cap'+i).value='';
+      document.getElementById('file'+i).value='';
+    }
+
+    localStorage.removeItem(STORAGE_KEY);
+    renderPreview();
+    showToast('Semua data berhasil dihapus!','success');
+  }
+
+  function loadFromStorage(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    try{
+      const saved = JSON.parse(raw);
+      if(saved.logoDataUrl) {
+        state.logoDataUrl = saved.logoDataUrl;
+        state.logo = {name: 'logo.jpg'};
+      }
+      Object.keys(state).forEach(k=>{
+        if(k!=='items' && k!=='logo' && saved[k]!==undefined) state[k]=saved[k];
+      });
+      if(Array.isArray(saved.items)) saved.items.forEach((it,i)=> {
+        if(state.items[i]) state.items[i].cap=it.cap||'';
+      });
+    }catch(e){ console.warn(e); }
+  }
+
+  function saveToStorage(){
+    const data = {
+      logoDataUrl: state.logoDataUrl || null,
+      title:state.title, program:state.program, kegiatan:state.kegiatan,
+      subkegiatan:state.subkegiatan, pekerjaan:state.pekerjaan,
+      sumberdana:state.sumberdana, lokasi:state.lokasi, tahun:state.tahun,
+      items: state.items.map(it=>({cap:it.cap}))
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  loadFromStorage();
+
+  // Initialize photo containers
+  const container = document.getElementById('photosContainer');
+  for(let i=0;i<3;i++){
+    container.innerHTML += `
+      <div class="photo-card">
+        <div class="photo-header">
+          <div class="title">Foto ${i+1}</div>
+          <button class="auto-btn" onclick="autoFill(${i})">Auto-isi</button>
+        </div>
+        <div class="drop-area" id="drop${i}" onclick="triggerUpload(${i})">
+          <span id="placeholder${i}">Klik atau seret foto ke sini</span>
+          <img id="img${i}" style="display:none;"/>
+        </div>
+        <input type="file" id="file${i}" accept="image/*" style="display:none" onchange="handleFile(event,${i})"/>
+        <button class="upload-btn" onclick="triggerUpload(${i})">Upload Foto</button>
+        <label class="small">Keterangan Foto</label>
+        <textarea id="cap${i}" class="ket" placeholder="Tulis keterangan singkat untuk foto ${i+1}..."></textarea>
+      </div>`;
+  }
+
+  // Event listeners
+  setTimeout(()=>{
+    document.getElementById('docTitle').value = state.title || '';
+    ['program','kegiatan','subkegiatan','pekerjaan','sumberdana','lokasi','tahun'].forEach(id=>{
+      document.getElementById(id).value=state[id]||'';
+    });
+
+    // Info fields listeners
+    ['docTitle','program','kegiatan','subkegiatan','pekerjaan','sumberdana','lokasi','tahun'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', e=>{
+        state[id==='docTitle'?'title':id] = e.target.value;
+        saveToStorage(); renderPreview();
+      });
+    });
+
+    // Caption listeners
+    for(let i=0;i<3;i++){
+      const capEl = document.getElementById('cap'+i);
+      if(state.items[i].cap) capEl.value = state.items[i].cap;
+      capEl.addEventListener('input', e=>{
+        state.items[i].cap=e.target.value;
+        saveToStorage();
+        renderPreview();
+      });
+    }
+
+    // Load logo preview if exists
+    if(state.logoDataUrl){
+      document.getElementById('logoImg').src = state.logoDataUrl;
+      document.getElementById('logoImg').style.display = 'block';
+      document.getElementById('logoPlaceholder').style.display = 'none';
+      document.getElementById('logoRemove').style.display = 'flex';
+      document.getElementById('previewLogo').src = state.logoDataUrl;
+      document.getElementById('previewLogo').style.display = 'block';
+    }
+  }, 100);
+
+  // Logo drag & drop
+  const logoDrop = document.getElementById('logoDropArea');
+  ['dragover','dragenter'].forEach(ev=>logoDrop.addEventListener(ev,e=>{
+    e.preventDefault();
+    logoDrop.style.borderColor='var(--accent)';
+  }));
+  logoDrop.addEventListener('dragleave',()=>logoDrop.style.borderColor='var(--border)');
+  logoDrop.addEventListener('drop',e=>{
+    e.preventDefault();
+    logoDrop.style.borderColor='var(--border)';
+    if(e.dataTransfer.files[0]){
+      const dt=new DataTransfer();
+      dt.items.add(e.dataTransfer.files[0]);
+      document.getElementById('logoFile').files=dt.files;
+      handleLogoFile({target:{files:dt.files}});
+    }
+  });
+
+  // Photo drag & drop
+  for(let i=0;i<3;i++){
+    const drop = document.getElementById('drop'+i);
+    ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{
+      e.preventDefault();
+      drop.style.borderColor='var(--accent)';
+    }));
+    drop.addEventListener('dragleave',()=>drop.style.borderColor='var(--border)');
+    drop.addEventListener('drop',e=>{
+      e.preventDefault();
+      drop.style.borderColor='var(--border)';
+      if(e.dataTransfer.files[0]){
+        const dt=new DataTransfer();
+        dt.items.add(e.dataTransfer.files[0]);
+        document.getElementById('file'+i).files=dt.files;
+        handleFile({target:{files:dt.files}},i);
+      }
+    });
+  }
+
+  function triggerUpload(i){ document.getElementById('file'+i).click(); }
+
+  function handleFile(e,i){
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size>12*1024*1024){
+      showToast(`Foto ${i+1} terlalu besar! Maksimal 12 MB.`,'error');
+      e.target.value='';
+      return;
+    }
+    state.items[i].file=file;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      state.items[i].img=ev.target.result;
+      document.getElementById('img'+i).src=state.items[i].img;
+      document.getElementById('img'+i).style.display='block';
+      document.getElementById('placeholder'+i).style.display='none';
+
+      if(!document.getElementById('cap'+i).value.trim()){
+        let name=file.name.replace(/\.[^/.]+$/,"")
+                .replace(/[_\-.]/g," ")
+                .replace(/\b\w/g,c=>c.toUpperCase())
+                .replace(/^\d+\s*-?\s*/i,'');
+        document.getElementById('cap'+i).value=name;
+        state.items[i].cap=name;
+      }
+      saveToStorage();
+      renderPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function autoFill(i){
+    const el=document.getElementById('cap'+i);
+    if(el.value.trim().length>5){
+      el.value='';
+      state.items[i].cap='';
+      saveToStorage();
+      renderPreview();
+      return;
+    }
+    const samples=[
+      'Proses pelaksanaan pekerjaan di lokasi kegiatan.',
+      'Aktivitas petugas di lapangan saat kegiatan berlangsung.',
+      'Tampilan hasil akhir pekerjaan pada lokasi kegiatan.'
+    ];
+    el.value = samples[i] || 'Keterangan foto.';
+    state.items[i].cap=el.value;
+    saveToStorage();
+    renderPreview();
+  }
+
+  function renderPreview(){
+    document.getElementById('previewTitle').textContent = state.title || 'Redaksi Foto';
+
+    // Logo preview
+    if(state.logoDataUrl){
+      document.getElementById('previewLogo').src = state.logoDataUrl;
+      document.getElementById('previewLogo').style.display = 'block';
+    } else {
+      document.getElementById('previewLogo').style.display = 'none';
+    }
+
+    // Info preview
+    const infoDiv=document.getElementById('previewInfo');
+    infoDiv.innerHTML='';
+    const infos=[{l:'Program',v:state.program},{l:'Kegiatan',v:state.kegiatan},{l:'Sub Kegiatan',v:state.subkegiatan},
+      {l:'Pekerjaan',v:state.pekerjaan},{l:'Sumber Pendanaan',v:state.sumberdana},{l:'Lokasi',v:state.lokasi},
+      {l:'Tahun Anggaran',v:state.tahun}].filter(x=>x.v.trim());
+
+    infos.forEach(o=>{
+      const row=document.createElement('div');
+      row.className='info-row';
+      row.innerHTML=`<div class="info-label">${o.l}</div><div class="info-colon">:</div><div class="info-value">${o.v}</div>`;
+      infoDiv.appendChild(row);
+    });
+
+    // Photos preview
+    const photosDiv=document.getElementById('previewPhotos');
+    photosDiv.innerHTML='';
+    state.items.forEach((item,i)=>{
+      const block=document.createElement('div');
+      block.className='photo-block';
+
+      if(item.img){
+        const frame=document.createElement('div');
+        frame.className='photo-frame';
+        const img=document.createElement('img');
+        img.src=item.img;
+        img.className='photo-img';
+        frame.appendChild(img);
+        block.appendChild(frame);
+      }else{
+        block.innerHTML+=`<div style="color:#94a3b8;margin-top:80pt;font-size:13pt;">Foto ${i+1} belum diunggah</div>`;
+      }
+
+      const cap=document.createElement('div');
+      cap.className='photo-caption';
+      cap.textContent=`Foto ${i+1}: ${item.cap || '(tanpa keterangan)'}`;
+      block.appendChild(cap);
+      photosDiv.appendChild(block);
+    });
+  }
+
+  async function addFrameToImage(base64){
+    return new Promise(resolve=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        const padding=16, border=5;
+        canvas.width=img.width+padding*2+border*2;
+        canvas.height=img.height+padding*2+border*2;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#ffffff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.strokeStyle='#000000';
+        ctx.lineWidth=border*2;
+        ctx.strokeRect(border,border,canvas.width-border*2,canvas.height-border*2);
+        ctx.drawImage(img,padding+border,padding+border,img.width,img.height);
+        resolve(canvas.toDataURL('image/jpeg',0.95));
+      };
+      img.src=base64;
+    });
+  }
+
+  async function createPdfBlob(){
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','pt','a4');
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const marginSide = 48;
+    const textOffset = 28.3;
+    let y = 38;
+
+// ==== LOGO LEBIH BESAR & LEBIH JELAS (ubah bagian ini saja) ====
+    if(state.logoDataUrl){
+      const logoImg = new Image();
+      logoImg.src = state.logoDataUrl;
+      await new Promise(r => logoImg.onload = r);
+
+      // Ukuran logo yang baru (lebih besar)
+      let targetLogoW = 180;   // sebelumnya 120pt → sekarang 180pt
+      let targetLogoH = 90;      // sebelumnya 60pt → sekarang 90pt
+
+      const ratio = Math.min(targetLogoW / logoImg.width, targetLogoH / logoImg.height);
+      const logoW = logoImg.width * ratio;
+      const logoH = logoImg.height * ratio;
+
+      // Posisi di pojok kanan atas, sedikit lebih ke bawah agar tidak menabrak judul
+      const logoX = pageW - marginSide - logoW;
+      const logoY = 42;   // sedikit lebih rendah agar tidak tertumpuk judul
+
+      pdf.addImage(
+              logoImg.src,
+              'JPEG',
+              logoX,
+              logoY,
+              logoW,
+              logoH,
+              '',
+              'FAST'   // kompresi cepat tapi tetap tajam
+      );
+    }
+
+    // Title
+    pdf.setFont('helvetica','bold');
+    pdf.setFontSize(20);
+    pdf.text(state.title || 'Redaksi Foto', marginSide + textOffset, y);
+    y+=20;
+
+    // Info lines
+    pdf.setFontSize(11);
+    pdf.setTextColor(80);
+    const colonX = marginSide + textOffset + 122;
+    const valueX = colonX + 12;
+    const infoLines = [
+      {label:'Program',value:state.program},
+      {label:'Kegiatan',value:state.kegiatan},
+      {label:'Sub Kegiatan',value:state.subkegiatan},
+      {label:'Pekerjaan',value:state.pekerjaan},
+      {label:'Sumber Pendanaan',value:state.sumberdana},
+      {label:'Lokasi',value:state.lokasi},
+      {label:'Tahun Anggaran',value:state.tahun}
+    ].filter(x=>x.value?.trim());
+
+    infoLines.forEach(item=>{
+      pdf.setFont('helvetica','bold');
+      pdf.text(item.label, marginSide + textOffset, y);
+      pdf.setFont('helvetica','bold');
+      pdf.text(':', colonX, y);
+      pdf.setFont('helvetica','normal');
+      const split = pdf.splitTextToSize(item.value.trim(), pageW - valueX - marginSide - 10);
+      pdf.text(split, valueX, y);
+      y += split.length > 1 ? (split.length*13)+4 : 15;
+    });
+
+    y+=10;
+    pdf.setDrawColor(0);
+    pdf.setLineWidth(2.4);
+    pdf.line(marginSide,y,pageW-marginSide,y);
+    pdf.setDrawColor(100);
+    pdf.setLineWidth(0.8);
+    pdf.line(marginSide,y+4,pageW-marginSide,y+4);
+    y+=12;
+
+    // Photos
+    const blockH = (pageH - y - 20)/3;
+    const maxImgH = blockH - 50;
+
+    for(let i=0;i<3;i++){
+      if(!state.items[i].img){
+        pdf.setFontSize(14);
+        pdf.setTextColor(130);
+        pdf.text(`Foto ${i+1}: Belum ada foto`, pageW/2, y + blockH/2, {align:'center'});
+        y+=blockH;
+        continue;
+      }
+
+      const framed = await addFrameToImage(state.items[i].img);
+      const img=new Image();
+      img.src=framed;
+      await new Promise(r=>img.onload=r);
+
+      let w=img.width, h=img.height;
+      const ratio = Math.min((pageW-marginSide*2-30)/w, maxImgH/h);
+      w*=ratio;
+      h*=ratio;
+      const x = marginSide + (pageW-marginSide*2-w)/2;
+      pdf.addImage(framed,'JPEG',x,y+8,w,h);
+
+      pdf.setFont('helvetica','normal');
+      pdf.setFontSize(11.2);
+      pdf.setTextColor(40);
+      const caption = `Foto ${i+1}: ${state.items[i].cap || '(tanpa keterangan)'}`;
+      const lines = pdf.splitTextToSize(caption, pageW-marginSide*2-40);
+      let currentY = y + h + 28;
+      lines.forEach(line=>{
+        const textW = pdf.getTextWidth(line);
+        const centerX = marginSide + (pageW-marginSide*2-textW)/2;
+        pdf.text(line, centerX, currentY);
+        currentY+=13;
+      });
+      y+=blockH;
+    }
+
+    return pdf.output('blob');
+  }
+
+  async function preparePdfPreview(){
+    const missing=[];
+    if(!state.title?.trim()) missing.push('Judul Utama');
+    if(!state.program?.trim()) missing.push('Program');
+    if(!state.kegiatan?.trim()) missing.push('Kegiatan');
+    if(!state.lokasi?.trim()) missing.push('Lokasi');
+    if(!state.tahun?.trim()) missing.push('Tahun Anggaran');
+
+    for(let i=0;i<3;i++){
+      if(!state.items[i].img) missing.push(`Foto ${i+1}`);
+      else if(!state.items[i].cap?.trim()) missing.push(`Keterangan Foto ${i+1}`);
+    }
+
+    if(missing.length>0){
+      const list=missing.map(x=>`• ${x}`).join('\n');
+      showToast(`Lengkapi data berikut:\n${list}`,'error');
+      return;
+    }
+
+    const overlay = document.getElementById('pdfLoadingOverlay');
+    overlay.style.display = 'flex';
+
+    try{
+      const blob=await createPdfBlob();
+      showPdfModal(blob);
+      showToast('PDF berhasil dibuat!','success');
+    }catch(e){
+      console.error(e);
+      showToast('Terjadi kesalahan saat membuat PDF','error');
+    }finally{
+      overlay.style.display = 'none';
+    }
+  }
+
+  function showPdfModal(blob){
+    const url=URL.createObjectURL(blob);
+    document.getElementById('modalBody').innerHTML=`<iframe src="${url}" style="width:100%;height:100%;border:0"></iframe>`;
+    document.getElementById('modalDownloadBtn').onclick=()=>{
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='Redaksi_Foto_A4.pdf';
+      a.click();
+    };
+    document.getElementById('pdfModal').style.display='flex';
+  }
+
+  function closeModal(){
+    document.getElementById('pdfModal').style.display='none';
+    document.getElementById('modalBody').innerHTML='';
+  }
+
+  function printIframe(){
+    document.querySelector('#modalBody iframe').contentWindow.print();
+  }
+
+  // Initial render
+  renderPreview();
+
+</script>
+
+<!-- FOOTER WATERMARK – IKUT SCROLL, HANYA MUNCUL SAAT DI BAWAH HALAMAN -->
+<div style="
+  width: 100%;
+  padding: 20px 24px;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+">
+
+  <strong style="color: var(--accent);">© 2025</strong>
+  — Oleh: <strong>HENKI JAMALUDIN (221220074)</strong>
+
+  <div>
+    <Strong>Prodi Teknik Informatika</Strong>
+  </div>
+
+  <div>
+    <Strong>Universitas Muammadiyah Pontianak</Strong>
+  </div>
+</div>
+</body>
+</html>
