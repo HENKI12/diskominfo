@@ -111,7 +111,8 @@
     [data-theme="dark"] .btn-secondary{background:#334155;color:#e2e8f0;}[data-theme="dark"] .btn-secondary:hover{background:#475569;}
     @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     @media (max-width:900px){
-      .main-grid{grid-template-columns:1fr;}.photos-grid{grid-template-columns:1fr;gap:12px;}
+      .main-grid{grid-template-columns:1fr;}
+      .photos-grid{grid-template-columns:1fr !important;gap:12px;}
       .a4-preview{width:100%;padding:30px 20px;}.preview-logo{top:30px;right:20px;max-width:90pt;max-height:45pt;}
       .controls-row{justify-content:center;}.theme-toggle{top:12px;right:12px;width:56px;height:72px;font-size:22px;}
     }
@@ -167,16 +168,21 @@
     <div>
       <div class="section-label"><span class="section-dot"></span>Foto kegiatan</div>
 
+      <!-- BARU: Tambah pilihan 2 foto -->
       <div class="info-card" style="margin-bottom:18px;padding:16px;">
         <div style="font-weight:600;margin-bottom:10px;">Jumlah foto dalam 1 halaman</div>
         <div style="display:flex;gap:20px;flex-wrap:wrap;">
           <label style="cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;">
-            <input type="radio" name="photoCount" value="3" checked onchange="changePhotoCount(3)">
-            <span>3 Foto </span>
+            <input type="radio" name="photoCount" value="3" onchange="changePhotoCount(3)">
+            <span>3 Foto</span>
+          </label>
+          <label style="cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;">
+            <input type="radio" name="photoCount" value="2" onchange="changePhotoCount(2)">
+            <span>2 Foto</span>
           </label>
           <label style="cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;">
             <input type="radio" name="photoCount" value="1" onchange="changePhotoCount(1)">
-            <span> 1 Foto </span>
+            <span>1 Foto</span>
           </label>
         </div>
       </div>
@@ -281,12 +287,20 @@
 
   function changePhotoCount(count) {
     photoCount = count;
-    document.getElementById('photoTitle').textContent = count === 1 ? 'Upload 1 foto kegiatan' : 'Upload 3 foto kegiatan';
-    for (let i = 1; i < 3; i++) {
-      const card = document.querySelectorAll('.photo-card')[i];
-      if (count === 1) card.style.display = 'none';
-      else card.style.display = 'block';
-    }
+    const title = count === 1 ? 'Upload 1 foto kegiatan' :
+            count === 2 ? 'Upload 2 foto kegiatan' :
+                    'Upload 3 foto kegiatan';
+    document.getElementById('photoTitle').textContent = title;
+
+    document.querySelectorAll('.photo-card').forEach((card, i) => {
+      card.style.display = (i < count) ? 'block' : 'none';
+    });
+
+    const grid = document.getElementById('photosContainer');
+    if (count === 1) grid.style.gridTemplateColumns = '1fr';
+    else if (count === 2) grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+    else grid.style.gridTemplateColumns = 'repeat(3, minmax(0,1fr))';
+
     saveToStorage();
     renderPreview();
   }
@@ -361,7 +375,7 @@
       tahun: state.tahun,
       items: state.items.map(it => ({
         cap: it.cap || '',
-        img: it.img && it.img.length < 2.5 * 1024 * 1024 ? it.img : null   // simpan foto < ~2.5MB
+        img: it.img && it.img.length < 2.5 * 1024 * 1024 ? it.img : null
       }))
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -397,7 +411,6 @@
         });
       }
 
-      // Restore UI setelah semua elemen ada
       setTimeout(() => {
         document.getElementById('docTitle').value = state.title || 'Redaksi Foto';
         ['program','kegiatan','subkegiatan','pekerjaan','sumberdana','lokasi','tahun'].forEach(id => {
@@ -427,7 +440,6 @@
     }
   }
 
-  // === BUAT CARD FOTO ===
   const container = document.getElementById('photosContainer');
   for (let i = 0; i < 3; i++) {
     container.innerHTML += `
@@ -444,9 +456,7 @@
       </div>`;
   }
 
-  // === SETELAH SEMUA HTML SELESAI, BARU LOAD DATA ===
   setTimeout(() => {
-    // Event listener untuk semua input
     document.getElementById('docTitle').addEventListener('input', e => { state.title = e.target.value; saveToStorage(); renderPreview(); });
     ['program','kegiatan','subkegiatan','pekerjaan','sumberdana','lokasi','tahun'].forEach(id => {
       document.getElementById(id).addEventListener('input', e => { state[id] = e.target.value; saveToStorage(); renderPreview(); });
@@ -455,7 +465,6 @@
       document.getElementById('cap' + i).addEventListener('input', e => { state.items[i].cap = e.target.value; saveToStorage(); renderPreview(); });
     }
 
-    // Drag & drop
     const logoDrop = document.getElementById('logoDropArea');
     ['dragover','dragenter'].forEach(ev => logoDrop.addEventListener(ev, e => { e.preventDefault(); logoDrop.style.borderColor = 'var(--accent)'; }));
     logoDrop.addEventListener('dragleave', () => logoDrop.style.borderColor = 'var(--border)');
@@ -468,7 +477,6 @@
       drop.addEventListener('drop', e => { e.preventDefault(); drop.style.borderColor = 'var(--border)'; if (e.dataTransfer.files[0]) { const dt = new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); document.getElementById('file' + i).files = dt.files; handleFile({target:{files:dt.files}}, i); }});
     }
 
-    // MUAT DATA LAMA
     loadFromStorage();
   }, 100);
 
@@ -523,30 +531,28 @@
     });
 
     const photosDiv = document.getElementById('previewPhotos'); photosDiv.innerHTML = '';
-    if (photoCount === 1) {
-      const item = state.items[0];
+    const activeItems = state.items.slice(0, photoCount);
+
+    activeItems.forEach((item, i) => {
       const b = document.createElement('div'); b.className = 'photo-block';
+      if (photoCount === 2) b.style.height = '390pt';
+      if (photoCount === 1) b.style.height = 'auto';
+
       if (item.img) {
         const f = document.createElement('div'); f.className = 'photo-frame';
         const img = document.createElement('img'); img.src = item.img; img.className = 'photo-img';
         f.appendChild(img); b.appendChild(f);
-      } else b.innerHTML += `<div style="color:#94a3b8;margin-top:120pt;font-size:14pt;">Foto belum diunggah</div>`;
+      } else {
+        const msg = photoCount === 1 ? 'Foto belum diunggah' : `Foto ${i+1} belum diunggah`;
+        b.innerHTML += `<div style="color:#94a3b8;margin-top:${photoCount===1?'120pt':'80pt'};font-size:14pt;">${msg}</div>`;
+      }
+
       const c = document.createElement('div'); c.className = 'photo-caption';
-      c.textContent = `Foto: ${item.cap || '(tanpa keterangan)'}`;
-      b.appendChild(c); photosDiv.appendChild(b);
-    } else {
-      state.items.forEach((item, i) => {
-        const b = document.createElement('div'); b.className = 'photo-block';
-        if (item.img) {
-          const f = document.createElement('div'); f.className = 'photo-frame';
-          const img = document.createElement('img'); img.src = item.img; img.className = 'photo-img';
-          f.appendChild(img); b.appendChild(f);
-        } else b.innerHTML += `<div style="color:#94a3b8;margin-top:80pt;font-size:13pt;">Foto ${i+1} belum diunggah</div>`;
-        const c = document.createElement('div'); c.className = 'photo-caption';
-        c.textContent = `Foto ${i+1}: ${item.cap || '(tanpa keterangan)'}`;
-        b.appendChild(c); photosDiv.appendChild(b);
-      });
-    }
+      c.textContent = photoCount === 1 ? `Foto: ${item.cap || '(tanpa keterangan)'}`
+              : `Foto ${i+1}: ${item.cap || '(tanpa keterangan)'}`;
+      b.appendChild(c);
+      photosDiv.appendChild(b);
+    });
   }
 
   async function addFrameToImage(b64) {
@@ -607,7 +613,7 @@
     pdf.setDrawColor(100); pdf.setLineWidth(0.8); pdf.line(marginSide, y + 3, pageW - marginSide, y + 3);
     y += 12;
 
-    const availableH = pageH - y - 30;
+    const availableH = pageH - y - 40;
 
     if (photoCount === 1) {
       const i = 0;
@@ -616,19 +622,47 @@
         const img = new Image(); img.src = framed; await new Promise(r => img.onload = r);
         let w = img.width, h = img.height;
         const maxW = pageW - marginSide * 2 - 40;
-        const maxH = availableH - 80;
+        const maxH = availableH - 100;
         const ratio = Math.min(maxW / w, maxH / h);
         w *= ratio; h *= ratio;
         const x = marginSide + (pageW - marginSide * 2 - w) / 2;
-        const imgY = y + (availableH - h - 60) / 2;
+        const imgY = y + (availableH - h - 80) / 2;
         pdf.addImage(framed, 'JPEG', x, imgY, w, h);
-        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12.5);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13);
         const caption = `Foto: ${state.items[i].cap || '(tanpa keterangan)'}`;
-        const lines = pdf.splitTextToSize(caption, pageW - marginSide * 2 - 40);
-        let cy = imgY + h + 30;
-        lines.forEach(l => { const tw = pdf.getTextWidth(l); const cx = marginSide + (pageW - marginSide * 2 - tw) / 2; pdf.text(l, cx, cy); cy += 15; });
+        const lines = pdf.splitTextToSize(caption, pageW - marginSide * 2);
+        let cy = imgY + h + 35;
+        lines.forEach(l => { const tw = pdf.getTextWidth(l); pdf.text(l, (pageW - tw) / 2, cy); cy += 16; });
       }
-    } else {
+    }
+    else if (photoCount === 2) {
+      const blockH = availableH / 2;
+      const maxImgH = blockH - 80;
+
+      for (let i = 0; i < 2; i++) {
+        const baseY = y + i * blockH;
+        if (!state.items[i].img) {
+          pdf.setFontSize(14); pdf.setTextColor(120);
+          pdf.text(`Foto ${i+1}: Belum ada foto`, pageW/2, baseY + blockH/2, {align:'center'});
+          continue;
+        }
+        const framed = await addFrameToImage(state.items[i].img);
+        const img = new Image(); img.src = framed; await new Promise(r => img.onload = r);
+        let w = img.width, h = img.height;
+        const ratio = Math.min((pageW - marginSide * 2 - 40) / w, maxImgH / h);
+        w *= ratio; h *= ratio;
+        const x = marginSide + (pageW - marginSide * 2 - w) / 2;
+        const imgY = baseY + (blockH - h - 50) / 2;
+        pdf.addImage(framed, 'JPEG', x, imgY, w, h);
+
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12);
+        const caption = `Foto ${i+1}: ${state.items[i].cap || '(tanpa keterangan)'}`;
+        const lines = pdf.splitTextToSize(caption, pageW - marginSide * 2 - 40);
+        let cy = imgY + h + 25;
+        lines.forEach(l => { const tw = pdf.getTextWidth(l); pdf.text(l, (pageW - tw) / 2, cy); cy += 14; });
+      }
+    }
+    else { // 3 foto (kode lama)
       const blockH = availableH / 3;
       const maxImgH = blockH - 45;
       for (let i = 0; i < 3; i++) {
@@ -650,7 +684,11 @@
         const caption = `Foto ${i+1}: ${state.items[i].cap || '(tanpa keterangan)'}`;
         const lines = pdf.splitTextToSize(caption, pageW - marginSide * 2 - 50);
         let cy = imgY + h + 16;
-        lines.forEach(l => { const tw = pdf.getTextWidth(l); const cx = marginSide + (pageW - marginSide * 2 - tw) / 2; pdf.text(l, cx, cy); cy += 11; });
+        lines.forEach(l => {
+          const tw = pdf.getTextWidth(l);
+          const cx = marginSide + (pageW - marginSide * 2 - tw) / 2;
+          pdf.text(l, cx, cy); cy += 11;
+        });
       }
     }
     return pdf.output('blob');
@@ -704,4 +742,3 @@
 </div>
 </body>
 </html>
-
